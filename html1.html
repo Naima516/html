@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Inventory Registration</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+    }
+
+    .container {
+      width: 350px;
+      margin: 60px auto;
+      padding: 20px;
+      background-color: #ffffff;
+      border-radius: 8px;
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      box-sizing: border-box;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:disabled {
+      background-color: #cccccc;
+      cursor: not-allowed;
+    }
+
+    #message {
+      text-align: center;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    ul {
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h2>Inventory Registration</h2>
+
+    <form id="userForm">
+
+      <input id="name" type="text" placeholder="Enter Product Name">
+      <input id="details" type="text" placeholder="Enter Details">
+      <input id="price" type="number" placeholder="Enter Price">
+      <input id="quantity" type="number" placeholder="Enter Quantity">
+
+      <button id="saveBtn" type="submit" disabled>Save</button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <h3>Saved Users</h3>
+    <ul id="itemList"></ul>
+
+  </div>
+
+  <script>
+
+    let nameInput = document.getElementById("name");
+    let detailsInput = document.getElementById("details");
+    let priceInput = document.getElementById("price");
+    let quantityInput = document.getElementById("quantity");
+    let form = document.getElementById("userForm");
+    let saveBtn = document.getElementById("saveBtn");
+    let message = document.getElementById("message");
+    let itemList = document.getElementById("itemList");
+
+    let items = [];
+
+    // Load saved data from localStorage
+    let savedUsers = localStorage.getItem("items");
+
+    if (savedUsers) {
+      items = JSON.parse(savedUsers);
+      displayItems();
+    }
+
+    // Enable button only when all inputs are filled
+    nameInput.addEventListener("input", checkForm);
+    detailsInput.addEventListener("input", checkForm);
+    priceInput.addEventListener("input", checkForm);
+    quantityInput.addEventListener("input", checkForm);
+
+    function checkForm() {
+      if (nameInput.value && detailsInput.value && priceInput.value && quantityInput.value) {
+        saveBtn.disabled = false;
+      } else {
+        saveBtn.disabled = true;
+      }
+    }
+
+    // Handle form submission
+    form.addEventListener("submit", function(event) {
+
+      event.preventDefault();
+
+      let name = nameInput.value;
+      let details = detailsInput.value;
+      let price = priceInput.value;
+      let quantity = quantityInput.value;
+
+      items.push({
+        name: name,
+        details: details,
+        price: price,
+        quantity: quantity
+      });
+
+      localStorage.setItem("items", JSON.stringify(items));
+
+      displayItems();
+
+      message.innerText = "Item added successfully!";
+
+      nameInput.value = "";
+      detailsInput.value = "";
+      priceInput.value = "";
+      quantityInput.value = "";
+
+      saveBtn.disabled = true;
+
+    });
+
+    // Display users on page
+    function displayItems() {
+
+      itemList.innerHTML = "";
+
+      items.forEach(function(item) {
+
+        itemList.innerHTML += `
+          <li>
+           Name: ${item.name}, Details: ${item.details}, Price: ${item.price}, Qty: ${item.quantity}, Total Price: ${item.price * item.quantity}
+          </li>
+        `;
+
+      });
+
+    }
+
+  </script>
+
+</body>
+</html>
